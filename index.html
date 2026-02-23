@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>DEFENDER_TERMINAL</title>
+<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.114/Build/Cesium/Widgets/widgets.css">
+<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.114/Build/Cesium/Cesium.js"></script>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="lg-bg"></div>
+  <div class="lg-grid"></div>
+  <div class="lg-box">
+    <div class="lg-logo">DEFENDER</div>
+    <div class="lg-sub">TERMINAL · PRIVATE INTELLIGENCE SYSTEM · v2.0</div>
+    <div class="lg-field"><label>OPERATOR ID</label><input id="l-user" value="OPERATOR_01" autocomplete="off"></div>
+    <div class="lg-field"><label>ACCESS CODE</label><input type="password" id="l-pass" value="123" autocomplete="off"></div>
+    <button class="lg-btn" onclick="doLogin()">INITIALIZE &amp; AUTHENTICATE</button>
+    <div class="lg-status" id="lg-status">SYSTEM STANDBY · ENTER CREDENTIALS</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+
+  <!-- TOPBAR -->
+  <div id="tb">
+    <div class="tb-logo">DEFENDER_TERMINAL</div>
+    <nav class="tb-tabs">
+      <div class="tb-tab on"  onclick="nav('globe-view',this)">GLOBE</div>
+      <div class="tb-tab"     onclick="nav('intel-view',this)">INTELLIGENCE</div>
+      <div class="tb-tab"     onclick="nav('mkts-view',this)">MARKETS</div>
+      <div class="tb-tab"     onclick="nav('trade-view',this)">TRADING</div>
+      <div class="tb-tab"     onclick="nav('brief-view',this)">BRIEFING</div>
+      <div class="tb-tab"     onclick="nav('ai-view',this)">ASK_DEFENDER</div>
+    </nav>
+    <div class="tb-r">
+      <div class="tb-dot g"></div><span class="tb-st">LIVE</span>
+      <div class="tb-dot a"></div><span class="tb-st">INTEL</span>
+      <div class="tb-dot b"></div><span class="tb-st">AI</span>
+      <div class="tb-clk" id="tb-clk">--:--:-- CET</div>
+      <div class="tb-btn" onclick="openSett()">&#x2699; CONFIG</div>
+      <div class="tb-btn g" onclick="doLogout()">OPERATOR_01</div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div id="ticker"><div class="tk-mask"><div class="tk-scroll" id="tk-scroll">
+    <span class="tk-i"><span class="tk-s">SPX</span><span class="tk-v">6,127</span><span class="tk-c u">+0.42%</span></span>
+    <span class="tk-i"><span class="tk-s">NDX</span><span class="tk-v">21,845</span><span class="tk-c d">-0.18%</span></span>
+    <span class="tk-i"><span class="tk-s">VIX</span><span class="tk-v" style="color:#f59e0b">18.34</span><span class="tk-c u">+0.9</span></span>
+    <span class="tk-i"><span class="tk-s">GOLD</span><span class="tk-v">2,934</span><span class="tk-c u">+0.67%</span></span>
+    <span class="tk-i"><span class="tk-s">OIL</span><span class="tk-v">74.82</span><span class="tk-c d">-1.12%</span></span>
+    <span class="tk-i"><span class="tk-s">BTC</span><span class="tk-v">98,420</span><span class="tk-c u">+2.14%</span></span>
+    <span class="tk-i"><span class="tk-s">EUR/USD</span><span class="tk-v">1.0842</span><span class="tk-c d">-0.22%</span></span>
+    <span class="tk-i"><span class="tk-s">RHM</span><span class="tk-v">EUR 831</span><span class="tk-c u">+2.88%</span></span>
+    <span class="tk-i"><span class="tk-s">LMT</span><span class="tk-v">$468.30</span><span class="tk-c u">+1.22%</span></span>
+    <span class="tk-i"><span class="tk-s">NVDA</span><span class="tk-v">$138.20</span><span class="tk-c u">+3.41%</span></span>
+    <span class="tk-i"><span class="tk-s">SAAB-B</span><span class="tk-v">SEK 388</span><span class="tk-c u">+1.55%</span></span>
+    <span class="tk-i"><span class="tk-s">META</span><span class="tk-v">$612.40</span><span class="tk-c u">+1.22%</span></span>
+    <span class="tk-i"><span class="tk-s">XOM</span><span class="tk-v">$118.40</span><span class="tk-c u">+0.55%</span></span>
+    <span class="tk-i"><span class="tk-s">DXY</span><span class="tk-v">107.24</span><span class="tk-c u">+0.08%</span></span>
+    <span class="tk-i"><span class="tk-s">10Y</span><span class="tk-v">4.42%</span><span class="tk-c u">+3bp</span></span>
+  </div></div></div>
+
+  <!-- WORKSPACE -->
+  <div id="ws">
+
+    <!-- ═══ GLOBE VIEW ═══ -->
+    <div class="view on" id="globe-view">
+      <div id="cesiumContainer"></div>
+
+      <!-- Layer bar -->
+      <div id="lyr-bar">
+        <button class="lyr-btn on"  onclick="setLayer('portfolio',this)">PORTFOLIO HQ</button>
+        <button class="lyr-btn war" onclick="setLayer('war',this)">WAR ZONES</button>
+        <button class="lyr-btn risk" onclick="setLayer('risk',this)">RISK MAP</button>
+        <button class="lyr-btn wx"  onclick="setLayer('weather',this)">WEATHER</button>
+        <button class="lyr-btn"     onclick="setLayer('trade',this)" style="border-color:#a78bfa;color:#a78bfa">TRADE ROUTES</button>
+        <button class="lyr-btn"     onclick="openWindy()" style="border-color:#60a5fa;color:#60a5fa">&#x1F4A8; WINDY</button>
+        <button class="lyr-btn"     onclick="openMarine()" style="border-color:#f59e0b;color:#f59e0b">&#x26F4; VESSELS</button>
+      </div>
+
+      <!-- Globe HUD top-left -->
+      <div id="g-hud-l">
+        <div><span class="hud-k">LAYER</span> <span class="hud-v g" id="h-layer">PORTFOLIO HQ</span></div>
+        <div><span class="hud-k">ASSETS</span> <span class="hud-v">12 TRACKED</span></div>
+        <div><span class="hud-k">DEFCON</span> <span class="hud-v a">3 — ELEVATED</span></div>
+        <div><span class="hud-k">SIGINT</span> <span class="hud-v" id="h-sig">PASSIVE</span></div>
+      </div>
+
+      <!-- Globe HUD top-right -->
+      <div id="g-hud-r">
+        <div><span class="hud-k">GOLD</span> <span class="hud-v g">$2,934 ATH</span></div>
+        <div><span class="hud-k">VIX</span> <span class="hud-v a">18.34 ELEVATED</span></div>
+        <div><span class="hud-k">WAR ZONES</span> <span class="hud-v r">3 ACTIVE</span></div>
+      </div>
+
+      <!-- Company detail panel -->
+      <div id="co-panel">
+        <div class="co-hdr">
+          <div>
+            <div class="co-name" id="co-name">—</div>
+            <div class="co-tick" id="co-tick">—</div>
+          </div>
+          <div style="text-align:right">
+            <div class="co-price" id="co-price">—</div>
+            <div class="co-chg" id="co-chg">—</div>
+          </div>
+          <button class="co-close" onclick="coClose()">&#x2715;</button>
+        </div>
+        <div class="co-body" id="co-body"></div>
+      </div>
+
+      <!-- Weather widget -->
+      <div id="wx-widget" style="display:none">
+        <div class="wx-title">LIVE WEATHER <span id="wx-loc">—</span></div>
+        <div id="wx-data"></div>
+      </div>
+    </div>
+
+    <!-- ═══ INTELLIGENCE VIEW ═══ -->
+    <div class="view" id="intel-view">
+      <div class="view-hdr">
+        <div class="view-title">INTELLIGENCE FEED</div>
+        <div class="vb-bar">
+          <button class="vb-btn on" onclick="filterNews('all',this)">ALL</button>
+          <button class="vb-btn"    onclick="filterNews('def',this)">DEFENSE</button>
+          <button class="vb-btn"    onclick="filterNews('tech',this)">TECH/AI</button>
+          <button class="vb-btn"    onclick="filterNews('oil',this)">OIL</button>
+          <button class="vb-btn"    onclick="filterNews('geo',this)">GEOPOLITICS</button>
+          <button class="vb-btn"    onclick="filterNews('idx',this)">MACRO</button>
+        </div>
+      </div>
+      <div class="intel-grid" id="intel-grid"></div>
+    </div>
+
+    <!-- ═══ MARKETS VIEW ═══ -->
+    <div class="view" id="mkts-view">
+      <div class="view-hdr"><div class="view-title">MARKETS ANALYSIS</div></div>
+      <div class="mkts-kpis">
+        <div class="kpi"><div class="kpi-v g">6,127</div><div class="kpi-k">S&amp;P 500</div><div class="kpi-c u">+0.42%</div></div>
+        <div class="kpi"><div class="kpi-v d">21,845</div><div class="kpi-k">NASDAQ 100</div><div class="kpi-c d">-0.18%</div></div>
+        <div class="kpi"><div class="kpi-v a">18.34</div><div class="kpi-k">VIX</div><div class="kpi-c">ELEVATED</div></div>
+        <div class="kpi"><div class="kpi-v g">$2,934</div><div class="kpi-k">GOLD</div><div class="kpi-c u">+0.67% ATH</div></div>
+        <div class="kpi"><div class="kpi-v d">$74.82</div><div class="kpi-k">OIL WTI</div><div class="kpi-c d">-1.12%</div></div>
+      </div>
+      <div class="mkts-body">
+        <div class="mkts-card">
+          <div class="mc-title">PORTFOLIO PERFORMANCE</div>
+          <canvas id="cv-pf" height="120"></canvas>
+        </div>
+        <div class="mkts-card">
+          <div class="mc-title">RISK / RETURN SCATTER</div>
+          <canvas id="cv-rr" height="120"></canvas>
+        </div>
+        <div class="mkts-card" style="grid-column:1/-1">
+          <div class="mc-title">POSITIONS TABLE</div>
+          <div class="pos-table" id="pos-table"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TRADING VIEW ═══ -->
+    <div class="view" id="trade-view">
+      <div class="tv-layout">
+        <div class="tv-main">
+          <div class="tv-tb">
+            <input class="tv-inp" id="tv-sym" value="NASDAQ:NVDA">
+            <button class="tv-go" onclick="tvLoad()">LOAD</button>
+            <div class="tv-quick">
+              <button onclick="tvSet('XETR:RHM')">RHM</button><button onclick="tvSet('NASDAQ:LMT')">LMT</button>
+              <button onclick="tvSet('OMX:SAAB_B')">SAAB</button><button onclick="tvSet('LSE:BA')">BAE</button>
+              <button onclick="tvSet('NASDAQ:NVDA')">NVDA</button><button onclick="tvSet('NASDAQ:META')">META</button>
+              <button onclick="tvSet('NASDAQ:MSFT')">MSFT</button><button onclick="tvSet('NASDAQ:GOOGL')">GOOGL</button>
+              <button onclick="tvSet('NYSE:XOM')">XOM</button><button onclick="tvSet('NYSE:CVX')">CVX</button>
+              <button onclick="tvSet('TVC:GOLD')">GOLD</button><button onclick="tvSet('TVC:USOIL')">OIL</button>
+              <button onclick="tvSet('BITSTAMP:BTCUSD')">BTC</button><button onclick="tvSet('CBOE:VIX')">VIX</button>
+            </div>
+          </div>
+          <iframe id="tv-iframe" src="" frameborder="0" allowfullscreen></iframe>
+        </div>
+        <div class="tv-side">
+          <div class="wl-title">WATCHLIST</div>
+          <div id="wl-items"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ BRIEFING VIEW ═══ -->
+    <div class="view" id="brief-view">
+      <div class="brief-wrap">
+        <div class="brief-hdr">
+          <div class="brief-logo">&#x1F6E1; DEFENDER</div>
+          <div class="brief-date" id="brief-date">—</div>
+          <div class="brief-sub">MORNING INSTITUTIONAL BRIEFING · PRIVATE</div>
+        </div>
+        <div class="brief-grid">
+          <div class="brief-card">
+            <div class="bc-title">TODAY &amp; THIS WEEK</div>
+            <div class="bc-event"><span class="bc-dot r"></span><span><b>THU</b> Fed Core PCE 08:30 ET — decisive for rate path</span><span class="bc-badge r">CRITICAL</span></div>
+            <div class="bc-event"><span class="bc-dot a"></span><span><b>THU</b> ECB expected -25bp — EUR weakness</span><span class="bc-badge a">WATCH</span></div>
+            <div class="bc-event"><span class="bc-dot g"></span><span><b>NVDA Earnings</b> — Blackwell cycle confirmation</span><span class="bc-badge g">OPPORTUNITY</span></div>
+            <div class="bc-event"><span class="bc-dot r"></span><span><b>Red Sea</b> — USS Gravely ops continue</span><span class="bc-badge r">DEFENSE BULL</span></div>
+          </div>
+          <div class="brief-card">
+            <div class="bc-title">PORTFOLIO SIGNALS</div>
+            <div class="bc-sig"><span class="bc-sym">RHM</span><span class="bc-zone g">BUY ZONE</span><span class="bc-note">EUR 4.2B contract locked</span></div>
+            <div class="bc-sig"><span class="bc-sym">LMT</span><span class="bc-zone g">BUY ZONE</span><span class="bc-note">F-35 Poland confirmed</span></div>
+            <div class="bc-sig"><span class="bc-sym">NVDA</span><span class="bc-zone g">BUY ZONE</span><span class="bc-note">Blackwell — do NOT sell</span></div>
+            <div class="bc-sig"><span class="bc-sym">TKA</span><span class="bc-zone r">RISK ZONE</span><span class="bc-note">Rotate to RHM</span></div>
+            <div class="bc-sig"><span class="bc-sym">XOM</span><span class="bc-zone g">BUY ZONE</span><span class="bc-note">Guyana $35/bbl</span></div>
+            <div class="bc-sig"><span class="bc-sym">META</span><span class="bc-zone g">BUY ZONE</span><span class="bc-note">$60B buyback active</span></div>
+          </div>
+          <div class="brief-card" style="grid-column:1/-1">
+            <div class="bc-title">DEFENDER STRATEGIC SENTENCE</div>
+            <div class="bc-quote">"Institutions accumulate defense quietly while retail panics on headlines. NATO rearmament is a 10-year structural trade. You are positioned correctly. Wait, hold, add on dips."</div>
+            <div class="bc-warn"><span class="bc-dot r"></span> DO NOT SELL LMT/RHM on any pullback &lt;5% — that is institutional accumulation</div>
+            <div class="bc-warn"><span class="bc-dot r"></span> DO NOT CHASE NVDA above $155 — wait for next consolidation zone</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ASK DEFENDER VIEW ═══ -->
+    <div class="view" id="ai-view">
+      <div class="ai-layout">
+        <div class="ai-side">
+          <div class="ais-title">DEFENDER AI</div>
+          <div class="ais-status" id="ai-key-status">CHECKING...</div>
+          <div class="ais-meta">
+            <div>SESSION <span id="ai-msg-cnt">0</span> MSG</div>
+            <div id="ai-conn-st">—</div>
+            <div id="ai-cur-mdl">—</div>
+          </div>
+          <div class="ais-title" style="margin-top:16px">QUICK INTEL</div>
+          <button class="ais-q" onclick="qPrompt('DEFENDER — MORNING BRIEFING')">MORNING BRIEFING</button>
+          <button class="ais-q" onclick="qPrompt('DEFENDER — SIMULATION: full portfolio under NATO escalation scenario')">WAR SIMULATION</button>
+          <button class="ais-q" onclick="qPrompt('DEFENDER — PLAN FOR RHM: deep analysis with DCF fair value')">PLAN: RHM</button>
+          <button class="ais-q" onclick="qPrompt('DEFENDER — PLAN FOR NVDA: Blackwell cycle analysis')">PLAN: NVDA</button>
+          <button class="ais-q" onclick="qPrompt('DEFENDER — TKA decision: rotate or hold? Opportunity cost analysis')">TKA DECISION</button>
+          <button class="ais-q" onclick="qPrompt('DEFENDER — FRIDAY CLOSE: weekly portfolio review')">FRIDAY CLOSE</button>
+          <button class="ais-q" onclick="qPrompt('DEFENDER — Co nakoupit za 10 000 CZK tento mesic?')">CO NAKOUPIT</button>
+          <button class="ais-q" onclick="qPrompt('DEFENDER — SUNDAY STRATEGIC RESET: full rebalance analysis')">STRATEGIC RESET</button>
+          <button class="ais-btn-cl" onclick="clearChat()">CLEAR SESSION</button>
+        </div>
+        <div class="ai-main">
+          <div class="ai-messages" id="ai-messages"></div>
+          <div class="ai-chips">
+            <button onclick="qPrompt('RHM aktuální situace')">RHM</button>
+            <button onclick="qPrompt('NVDA Blackwell cycle')">NVDA</button>
+            <button onclick="qPrompt('Ukraine conflict portfolio impact')">UKRAINE</button>
+            <button onclick="qPrompt('Red Sea shipping risk')">RED SEA</button>
+            <button onclick="qPrompt('Fed PCE data impact')">FED PCE</button>
+            <button onclick="qPrompt('Gold ATH significance')">GOLD ATH</button>
+          </div>
+          <div class="ai-input-row">
+            <textarea class="ai-inp" id="ai-input" placeholder="Ask DEFENDER..." onkeydown="aiKeyDown(event)" rows="2"></textarea>
+            <button class="ai-send" onclick="sendMsg()">SEND</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /ws -->
+
+  <!-- STATUS BAR -->
+  <div id="statusbar">
+    <div class="sb-item"><div class="sb-dot g"></div>MARKETS LIVE</div>
+    <div class="sb-item"><div class="sb-dot g"></div>FEEDS OK</div>
+    <div class="sb-item"><div class="sb-dot a"></div>DEFCON 3</div>
+    <div class="sb-item"><div class="sb-dot b"></div>AI STANDBY</div>
+    <div class="sb-txt">DEFENDER_TERMINAL v2.0 · JAKUB SKLADANY · PRIVATE &amp; CLASSIFIED · AES-256 · TLS 1.3</div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- SETTINGS MODAL -->
+<div id="setm" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hdr">TERMINAL CONFIGURATION <button class="modal-close" onclick="closeSett()">&#x2715;</button></div>
+    <div class="set-sec">AUTHENTICATION</div>
+    <div class="set-field"><label>CURRENT PASSWORD</label><input type="password" id="s-curpw" placeholder="Current code"></div>
+    <div class="set-field"><label>NEW PASSWORD</label><input type="password" id="s-newpw" placeholder="New code"></div>
+    <div class="set-field"><label>CONFIRM</label><input type="password" id="s-confpw" placeholder="Confirm"></div>
+    <div class="set-sec">AI PROVIDERS</div>
+    <div class="set-field"><label>ANTHROPIC KEY (Claude)</label><input type="password" id="s-claude" placeholder="sk-ant-..."></div>
+    <div class="set-field"><label>OPENAI KEY (GPT-4o)</label><input type="password" id="s-oai" placeholder="sk-..."></div>
+    <div class="set-field"><label>AI MODEL</label>
+      <select id="s-model">
+        <option value="claude-sonnet-4-6">Claude Sonnet 4 — Recommended</option>
+        <option value="claude-opus-4-6">Claude Opus 4 — Most Powerful</option>
+        <option value="gpt-4o">GPT-4o</option>
+      </select>
+    </div>
+    <div class="set-sec">DATA FEEDS</div>
+    <div class="set-field"><label>OPENWEATHERMAP KEY</label><input type="password" id="s-owm" placeholder="openweathermap.org — free"></div>
+    <div class="set-field"><label>WINDY API KEY</label><input type="password" id="s-windy" placeholder="windy.com/en/api — free 500/day"></div>
+    <div class="set-field"><label>MARINETRAFFIC KEY</label><input type="password" id="s-marine" placeholder="marinetraffic.com"></div>
+    <button class="set-save" onclick="saveSettings()">SAVE CONFIGURATION</button>
+    <div class="set-msg" id="s-msg"></div>
+  </div>
+</div>
+
+<!-- WINDY MODAL -->
+<div id="windy-modal" class="modal-bg" style="display:none;align-items:stretch;">
+  <div style="width:100%;height:100%;display:flex;flex-direction:column;background:#000;">
+    <div class="modal-hdr" style="flex-shrink:0">
+      <span style="color:#60a5fa">&#x1F4A8; WINDY — LIVE WEATHER</span>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <span id="windy-tvar" style="color:#60a5fa;font-size:8px;align-self:center">TVAROZNA: --</span>
+        <button onclick="fetchWindyPoint()" style="font-size:7px;border:1px solid #333;background:transparent;color:#999;padding:3px 8px;cursor:pointer;font-family:inherit">REFRESH</button>
+        <button class="modal-close" onclick="closeWindy()">&#x2715;</button>
+      </div>
+    </div>
+    <iframe src="https://embed.windy.com/embed2.html?lat=49.19&lon=16.88&detailLat=49.21&detailLon=16.88&zoom=4&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&metricWind=km/h&metricTemp=%C2%B0C" frameborder="0" style="flex:1;border:none"></iframe>
+  </div>
+</div>
+
+<!-- MARINE MODAL -->
+<div id="marine-modal" class="modal-bg" style="display:none;align-items:stretch;">
+  <div style="width:100%;height:100%;display:flex;flex-direction:column;background:#000;">
+    <div class="modal-hdr" style="flex-shrink:0">
+      <span style="color:#f59e0b">&#x26F4; VESSEL TRACKER — AIS LIVE</span>
+      <div style="margin-left:auto;display:flex;gap:6px">
+        <button onclick="marineGoto(13.5,44,6)" style="font-size:7px;border:1px solid #ef4444;background:transparent;color:#ef4444;padding:3px 8px;cursor:pointer;font-family:inherit">RED SEA</button>
+        <button onclick="marineGoto(23,120,6)" style="font-size:7px;border:1px solid #f59e0b;background:transparent;color:#f59e0b;padding:3px 8px;cursor:pointer;font-family:inherit">TAIWAN</button>
+        <button onclick="marineGoto(49.19,16.88,5)" style="font-size:7px;border:1px solid #60a5fa;background:transparent;color:#60a5fa;padding:3px 8px;cursor:pointer;font-family:inherit">HOME</button>
+        <button class="modal-close" onclick="closeMarine()">&#x2715;</button>
+      </div>
+    </div>
+    <iframe id="marine-iframe" src="https://www.marinetraffic.com/en/ais/home/centerx:44.0/centery:13.5/zoom:5" frameborder="0" style="flex:1;border:none"></iframe>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
